@@ -114,6 +114,10 @@ static inline u32 d_host_rd(u32 addr)
 {
 	if (g_denali.index_addr) {
 		writel(addr, (void __iomem *)(ZX_DENALI_DATA_BASE + 0x00U));
+		/* Index-register write must reach the AXI slave before data-port read;
+		 * without this barrier tight compiler/LTO layouts can reorder or overlap
+		 * the two MMIO accesses and sample stale data (all-0x00 JEDEC ID). */
+		dsb();
 		return readl((void __iomem *)(ZX_DENALI_DATA_BASE + 0x10U));
 	}
 	return readl((void __iomem *)(ZX_DENALI_DATA_BASE + addr));
@@ -123,6 +127,7 @@ static inline void d_host_wr(u32 addr, u32 val)
 {
 	if (g_denali.index_addr) {
 		writel(addr, (void __iomem *)(ZX_DENALI_DATA_BASE + 0x00U));
+		dsb();
 		writel(val, (void __iomem *)(ZX_DENALI_DATA_BASE + 0x10U));
 		return;
 	}
@@ -237,6 +242,12 @@ static void d_read_pio_id(u8 cmd_addr, u8 *out, u32 n)
 			return;
 		udelay(50);
 	}
+	printf("zwrt_nand_dbg: READID(0x%02x) all-bad raw=", cmd_addr);
+	for (i = 0; i < n; i++)
+		printf("%02x:", out[i]);
+	printf(" idx=%u feats=0x%08x intr=0x%08x boot_ctrl=0x%08x\n",
+	       g_denali.index_addr ? 1U : 0U, d_rd(DENALI_FEATURES),
+	       d_rd(DENALI_INTR_STATUS(0)), readl((void __iomem *)ZX_BOOT_CTRL_REG));
 }
 
 static void d_send_addr_col_row(u32 col, u32 page)
