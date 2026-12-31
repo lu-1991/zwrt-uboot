@@ -1181,6 +1181,7 @@ DTC_FLAGS_imx8mp-dhcom-pdk3-overlay-rev100 += -Wno-avoid_default_addr_size -Wno-
 
 dtb-$(CONFIG_ZWRT_BOARD_T60G) += zx279131-ruijie-t60g-uboot.dtb
 dtb-$(CONFIG_ZWRT_BOARD_SR1010) += zx279133-sr1010-uboot.dtb
+dtb-$(CONFIG_ZWRT_BOARD_SG679Z) += zx279133-star-sg679z-uboot.dtb
 
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7615av5-uboot.dtb
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7615v2-uboot.dtb
