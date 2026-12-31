@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/build-sg679z.yml
+      - board/zte/zx27913x/zx27913x_denali_nand.c
       - board/zte/zx27913x/profiles/sg679z.h
       - board/zte/zx27913x/Kconfig.boards.standalone
       - board/zte/zx27913x/profiles/select_standalone.h

@@ -205,6 +205,40 @@ static bool d_wait_rdy_map11(int timeout_us, bool *used_status_out)
 	return !!(st & BIT(6));
 }
 
+/*
+ * Read a short PIO ID burst (READID JEDEC bytes / ONFI signature) via MAP11.
+ *
+ * After CMD+ADDR writes, the Denali controller needs a brief settle window to
+ * drive the first byte onto the MAP11 data port.  A tight read loop emitted by
+ * some compiler/LTO layouts can sample the port too early and get all-0x00,
+ * causing JEDEC ID misdetection ("Denali Parallel NAND", bad_blocks=all).
+ * Add an AXI barrier + settle delay and retry while every byte is 0x00/0xff.
+ */
+static void d_read_pio_id(u8 cmd_addr, u8 *out, u32 n)
+{
+	u32 try, i;
+	bool all_bad;
+
+	for (try = 0; try < 4U; try++) {
+		d_irq_clear_all();
+		(void)d_rd(DENALI_INTR_STATUS(0));
+		dsb();
+		d_host_wr(DENALI_MAP11_CMD, NAND_CMD_READID);
+		d_host_wr(DENALI_MAP11_ADDR, cmd_addr);
+		dsb();
+		udelay(10);
+		all_bad = true;
+		for (i = 0; i < n; i++) {
+			out[i] = (u8)(d_host_rd(DENALI_MAP11_DATA) & 0xffU);
+			if (out[i] != 0x00U && out[i] != 0xffU)
+				all_bad = false;
+		}
+		if (!all_bad)
+			return;
+		udelay(50);
+	}
+}
+
 static void d_send_addr_col_row(u32 col, u32 page)
 {
 	d_host_wr(DENALI_MAP11_ADDR, col & 0xffU);
@@ -278,10 +312,7 @@ static bool d_probe_onfi_geom(u32 *size_mib_out, u32 *oob_out)
 	u16 oob_sz;
 	u64 total_bytes;
 
-	d_host_wr(DENALI_MAP11_CMD, NAND_CMD_READID);
-	d_host_wr(DENALI_MAP11_ADDR, 0x20U);
-	for (i = 0; i < 4U; i++)
-		sig[i] = (u8)(d_host_rd(DENALI_MAP11_DATA) & 0xffU);
+	d_read_pio_id(0x20U, sig, 4);
 	if (memcmp(sig, "ONFI", 4))
 		return false;
 
@@ -321,7 +352,7 @@ static bool d_probe_onfi_geom(u32 *size_mib_out, u32 *oob_out)
 int zx_denali_init(struct zx_spinand_info *info, u32 boot_ctrl)
 {
 	u32 raw_ecc_en, raw_ecc_corr, raw_step, raw_skip;
-	u32 snap_str, snap_eth, features, i;
+	u32 snap_str, snap_eth, features;
 	u32 onfi_mib = 0, onfi_oob = 0;
 
 	memset(&g_denali, 0, sizeof(g_denali));
@@ -386,10 +417,7 @@ int zx_denali_init(struct zx_spinand_info *info, u32 boot_ctrl)
 	d_restore_hw_cfg();
 
 	/* Read 5-byte parallel NAND JEDEC ID via MAP11 */
-	d_host_wr(DENALI_MAP11_CMD, NAND_CMD_READID);
-	d_host_wr(DENALI_MAP11_ADDR, 0x00U);
-	for (i = 0; i < 5U; i++)
-		g_denali.id5[i] = (u8)(d_host_rd(DENALI_MAP11_DATA) & 0xffU);
+	d_read_pio_id(0x00U, g_denali.id5, 5);
 
 	info->is_denali       = true;
 	info->denali_ecc_bits = g_denali.ecc_bits;
