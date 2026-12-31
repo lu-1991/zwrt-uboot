@@ -75,13 +75,13 @@
 	{ "pon", 24U, 1U, 0U, 1 }, \
 	{ "los", 34U, 1U, 0U, 2 }, \
 	{ "net", 16U, 1U, 0U, 3 }, \
-	{ "wlan", 49U, 1U, 0U, 4 }, \
+	{ "wlan", 65U, 1U, 0U, 4 }, \
 	{ "usb1", 35U, 1U, 0U, 6 }, \
 	{ "phone1", 21U, 1U, 0U, -1 }, \
-	{ "lan1", 50U, 1U, 0U, 9 }, \
-	{ "lan2", 51U, 1U, 0U, 10 }, \
-	{ "lan3", 52U, 1U, 0U, 11 }, \
-	{ "lan4", 53U, 1U, 0U, 12 }
+	{ "lan1", 66U, 1U, 0U, 9 }, \
+	{ "lan2", 67U, 1U, 0U, 10 }, \
+	{ "lan3", 68U, 1U, 0U, 11 }, \
+	{ "lan4", 69U, 1U, 0U, 12 }
 #define BOARD_KEY_COUNT 3U
 #define BOARD_KEY_ITEMS \
 	{ "reset", 0U, 1U }, \
