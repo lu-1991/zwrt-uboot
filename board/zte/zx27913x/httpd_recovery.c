@@ -1536,14 +1536,6 @@ static noinline int flash_job_start_combo(bool reset_overlay)
 				strlcpy(st->part_name, "rootfs", sizeof(st->part_name));
 				st->vols[0] = (struct ubi_vol_spec){ "rootfs", base + g_up.root_off, g_up.root_len, 1, 0 };
 				st->nvols = 1;
-				/* SG679Z ZWPT exposes a single "rootfs" UBI partition with no
-				 * rootfs_data volume, so OpenWrt falls back to a tmpfs overlay.
-				 * Create an autoresize rootfs_data volume during ubiformat. */
-				if (!strcmp(BOARD_SLUG, "sg679z")) {
-					st->vols[1] = (struct ubi_vol_spec){ "rootfs_data", NULL, 0, 1, 1 };
-					st->nvols = 2;
-					overlay_rebuilt = true;
-				}
 			} else {
 				st->op = FJ_OP_RAW_PART;
 				strlcpy(st->label, "rootfs", sizeof(st->label));

@@ -9,3 +9,6 @@ config ZWRT_BOARD_SR1010
 
 config ZWRT_BOARD_SG679Z
 	bool "STAR SG679Z (ZX279133, hand-written profile sg679z.h)"
+
+config ZWRT_BOARD_FG659Z
+	bool "Ruijie FG659Z (ZX279133, hand-written profile fg659z.h)"

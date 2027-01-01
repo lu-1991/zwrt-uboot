@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0+ */
-/* Hand-written board profile for STAR SG679Z (ZX279133, Denali NAND, RTL8226@MDIO0) */
+/* Hand-written board profile for STAR SG679Z (ZX279133, Denali NAND, RTL8226@MDIO1)
+ * Layout: SG659HZ-style 230 MiB shared UBI (ubiconcat0/1/2), matching
+ * zx279133-star-sg679z.dts and the WZRT U-Boot has_concat recovery branch.
+ */
 #ifndef _ZWRT_BOARD_PROFILE_SG679Z_H_
 #define _ZWRT_BOARD_PROFILE_SG679Z_H_
 
@@ -55,14 +58,14 @@
 #define BOARD_FENCE_MIB 2U
 #define BOARD_FENCE_MIB_STR "2"
 #define BOARD_DTS_FENCE_END 0x0ff00000U
-#define BOARD_RO_HOLE_START 0x00000000U
-#define BOARD_RO_HOLE_END 0x00000000U
+#define BOARD_RO_HOLE_START 0x00e00000U
+#define BOARD_RO_HOLE_END 0x01b00000U
 #define BOARD_HAS_DTS_TAIL_BBT 0
 #define BOARD_DEF_KERN_OFF 0x00200000U
 #define BOARD_DEF_KERN_SIZE 0x00600000U
-#define BOARD_DEF_UBI_OFF 0x01b00000U
-#define BOARD_DEF_UBI_SIZE 0x0e300000U
-#define BOARD_BOOTMETA_OFF 0x01700000U
+#define BOARD_DEF_UBI_OFF 0x0aa00000U
+#define BOARD_DEF_UBI_SIZE 0x05400000U
+#define BOARD_BOOTMETA_OFF 0x00700000U
 #define BOARD_HAS_DEDICATED_BOOTMETA 0
 #define BOARD_PAD_CFG_COUNT 0U
 #define BOARD_PAD_CFG_ITEMS { 0, 0 }
@@ -87,20 +90,18 @@
 	{ "reset", 0U, 1U }, \
 	{ "wps", 23U, 1U }, \
 	{ "wlan", 22U, 1U }
-#define BOARD_USER_PART_COUNT 5U
+#define BOARD_USER_PART_COUNT 4U
 #define BOARD_USER_PART_ITEMS \
 	{ "kernel", 0x00200000U, 0x00600000U, 0U }, \
-	{ "kernel1", 0x00800000U, 0x00600000U, 0U }, \
-	{ "usercfg", 0x00e00000U, 0x00900000U, 1U }, \
-	{ "rootfs", 0x01b00000U, 0x03600000U, 1U }, \
-	{ "rootfs1", 0x05100000U, 0x03600000U, 1U }
-#define BOARD_RO_PART_COUNT 7U
+	{ "ubiconcat0", 0x00800000U, 0x00600000U, 1U }, \
+	{ "ubiconcat1", 0x01b00000U, 0x08c00000U, 1U }, \
+	{ "ubiconcat2", 0x0aa00000U, 0x05400000U, 1U }
+#define BOARD_RO_PART_COUNT 6U
 #define BOARD_RO_PART_ITEMS \
 	{ "boot", 0x00000000U, 0x00200000U, 0U }, \
+	{ "usercfg", 0x00e00000U, 0x00900000U, 0U }, \
 	{ "others", 0x01700000U, 0x00100000U, 0U }, \
 	{ "wlan", 0x01800000U, 0x00300000U, 0U }, \
-	{ "framework0", 0x08700000U, 0x01000000U, 0U }, \
-	{ "framework1", 0x09700000U, 0x01000000U, 0U }, \
 	{ "parameter tags", 0x0a700000U, 0x00300000U, 0U }, \
 	{ "GN25L95_datas", 0x0fe00000U, 0x00200000U, 0U }
 #endif /* _ZWRT_BOARD_PROFILE_SG679Z_H_ */
