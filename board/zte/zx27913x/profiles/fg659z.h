@@ -33,7 +33,9 @@
 #define BOARD_SECMON_START        0x9ff70000UL
 #define BOARD_SFC_CS_OFF          0x2cUL
 #define BOARD_SFC_CS_MASK         0x20000000U
-#define BOARD_HAS_ZX279201        1
+/* Aligned with SG659HZ (same YT8821@MDIO1 addr5); 2.5G LAN1 path is
+ * auto-detected at runtime by CONFIG_ZTE_ZX27913X_LAN1_2G5. */
+#define BOARD_HAS_ZX279201        0
 #define BOARD_SSP0_CFG_DEFAULT    0x78U
 #define BOARD_SSP0_HAS_P1_1       1
 #define BOARD_PRIMARY_XMAC        0U
